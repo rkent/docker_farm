@@ -1,6 +1,7 @@
 services:
   hermes:
-    image: nousresearch/hermes-agent:stable
+    build: ./hermes
+    image: hermes-agent-himalaya:local
     container_name: hermes
     restart: unless-stopped
     secrets:
