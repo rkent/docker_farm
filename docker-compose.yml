@@ -1,4 +1,29 @@
 services:
+  hermes:
+    image: nousresearch/hermes-agent:stable
+    container_name: hermes
+    restart: unless-stopped
+    secrets:
+      - hermes_user
+      - hermes_password
+      - hermes_secret
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export HERMES_DASHBOARD_BASIC_AUTH_USERNAME="$(tr -d '\r\n' < /run/secrets/hermes_user)"
+        export HERMES_DASHBOARD_BASIC_AUTH_PASSWORD="$(tr -d '\r\n' < /run/secrets/hermes_password)"
+        export HERMES_DASHBOARD_BASIC_AUTH_SECRET="$(tr -d '\r\n' < /run/secrets/hermes_secret)"
+        exec /init
+    command: ["gateway", "run"]
+    volumes:
+      - ./hermes_data:/opt/data
+    environment:
+      - HERMES_DASHBOARD=1
+      - HERMES_DASHBOARD_HOST=0.0.0.0
+    ports:
+      - "9119:9119"
+
   goaccess:
     image: xavierh/goaccess-for-nginxproxymanager:latest
     container_name: goaccess
@@ -216,3 +241,10 @@ secrets:
     file: secrets/db_password.txt
   db_root_password:
     file: secrets/db_root_password.txt
+  hermes_user:
+    file: secrets/hermes_user.txt
+  hermes_password:
+    file: secrets/hermes_password.txt
+  hermes_secret:
+    file: secrets/hermes_secret.txt
+
