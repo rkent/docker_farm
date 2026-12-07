@@ -18,10 +18,12 @@ services:
         exec /init
     command: ["gateway", "run"]
     volumes:
-      - ./hermes_data:/opt/data
+      - /srv/hermes_data:/opt/data
     environment:
       - HERMES_DASHBOARD=1
       - HERMES_DASHBOARD_HOST=0.0.0.0
+      - HERMES_UID=1000
+      - HERMES_GID=1000
     ports:
       - "9119:9119"
 
