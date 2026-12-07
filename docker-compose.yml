@@ -19,6 +19,7 @@ services:
     command: ["gateway", "run"]
     volumes:
       - /srv/hermes_data:/opt/data
+      - /srv:/srv
     environment:
       - HERMES_DASHBOARD=1
       - HERMES_DASHBOARD_HOST=0.0.0.0
@@ -26,6 +27,7 @@ services:
       - HERMES_GID=1000
     ports:
       - "9119:9119"
+      - "9120:9120"
 
   goaccess:
     image: xavierh/goaccess-for-nginxproxymanager:latest
