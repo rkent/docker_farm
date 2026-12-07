@@ -3,6 +3,10 @@ FROM nousresearch/hermes-agent:stable
 
 ARG HIMALAYA_VERSION=v1.2.0
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nano \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install the static himalaya binary from the official GitHub release.
 # Config is read from $HOME/.config/himalaya/config.toml (or set HIMALAYA_CONFIG).
 RUN set -eux; \
