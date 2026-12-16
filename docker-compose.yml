@@ -241,6 +241,18 @@ services:
     container_name: creekside_web
     hostname: creekside_web
 
+  ai-rosdoc2_web:
+    build: './rosdoc2_web'
+    restart: unless-stopped
+    ports:
+      # These ports are in format <host-port>:<container-port>
+      - '8092:80' # Public HTTP Port
+    volumes:
+      - /srv/ai-rosdoc2:/usr/share/nginx/html
+      - /srv:/srv
+    container_name: ai-rosdoc2_web
+    hostname: ai-rosdoc2_web
+
 secrets:
   db_password:
     file: secrets/db_password.txt
