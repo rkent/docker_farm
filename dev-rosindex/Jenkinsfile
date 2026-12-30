@@ -1,5 +1,8 @@
 pipeline {
-    agent { label 'local' }
+    parameters {
+        string(name: 'AGENT', defaultValue: 'local', description: 'Agent label')
+    }
+    agent { label "${params.AGENT ?: 'local'}" }
     environment {
         GITHUB_TOKEN = credentials('github-token')
     }

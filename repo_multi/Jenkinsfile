@@ -1,7 +1,8 @@
 pipeline {
-    agent { label 'ubuntu' }
+    agent { label "${params.AGENT ?: 'ubuntu'}" }
 
     parameters {
+        string(name: 'AGENT', defaultValue: 'ubuntu', description: 'Agent label')
         string(name: 'ROS_DISTRO', defaultValue: 'rolling', description: 'ROS distribution name')
         string(name: 'DESTINATION', defaultValue: '/srv/repos/', description: 'Parent (with child ROS_DISTRO) where to put repos')
         string(name: 'REPO_MERGE_FILE', defaultValue: 'common/distro_clone/repo_merge.yaml', description: 'File with alternate sources of repos')
