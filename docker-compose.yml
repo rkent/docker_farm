@@ -207,15 +207,14 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./:/var/docker_farm
-      - /srv/disks/ros2:/ros2
       - /srv:/srv
-      - /ros2/jenkins:/var/jenkins_home
+      - /srv/jenkins:/var/jenkins_home
     group_add:
       - 998 #docker group id
     # JENKINS_HOME should point to a directory that it the same in host and container.
     # Otherwise, docker volumes in the container don't match.
     environment:
-      JENKINS_HOME: /ros2/jenkins
+      JENKINS_HOME: /srv/jenkins
       TZ: America/Los_Angeles
 
   rosdabbler_com:
