@@ -19,6 +19,7 @@ pipeline {
         TAG = "${env.JOB_NAME}_${env.DESTINATION}_${env.ROS_DISTRO}"
         BASE_URL = "https://${env.DESTINATION}-rosdoc2.rosdabbler.com/${env.ROS_DISTRO}"
         CREFS = "/srv/${env.DESTINATION}-crefs/${env.ROS_DISTRO}"
+        PUBLISH_HOST = "kent@192.168.0.101"
     }
 
     stages {
@@ -40,11 +41,18 @@ pipeline {
         stage('Docker run rosdoc2') {
             steps {
                 sh 'docker rm -f $TAG 2>/dev/null || true'
-                sh 'rm -rf docs_build'
+                sh 'rm -rf docs_build docs_out'
                 sh 'rm -rf $CREFS'
                 // Bypass the ros image entrypoint, which always sources ROS; run_rosdoc2 does it if SOURCE_ROS is true
                 sh 'docker run --rm --name $TAG --entrypoint run_rosdoc2 -e REPOS="$REPOS" -e SOURCE_ROS="$SOURCE_ROS" -v $WORKSPACE:/workspace -v /srv:/srv rosdoc2:$TAG \
-                     "scan -p $REPOS/$ROS_DISTRO -t $TIMEOUT -m $MAX_PACKAGES -o /srv/$DESTINATION-rosdoc2/$ROS_DISTRO -y $DOCS_EX -u $BASE_URL -s $SUBPROCESSES -c $CREFS"'
+                     "scan -p $REPOS/$ROS_DISTRO -t $TIMEOUT -m $MAX_PACKAGES -o /workspace/docs_out/$ROS_DISTRO -y $DOCS_EX -u $BASE_URL -s $SUBPROCESSES -c $CREFS"'
+            }
+        }
+        // Writing each file over NFS is slow, so build locally and send everything at once.
+        // --delete applies within each package sent. Other packages keep their existing docs.
+        stage('Publish') {
+            steps {
+                sh 'rsync -a --delete docs_out/$ROS_DISTRO/* "$PUBLISH_HOST:/srv/$DESTINATION-rosdoc2/$ROS_DISTRO/"'
             }
         }
     }
