@@ -7,7 +7,7 @@ pipeline {
         string(name: 'REPOS', defaultValue: '/srv/repos', description: 'Path to repositories')
         string(name: 'MAX_PACKAGES', defaultValue: '10000', description: 'Max number of packages to process')
         string(name: 'TIMEOUT', defaultValue: '3600', description: 'Max seconds to allow per package')
-        string(name: 'ROSDOC2_BRANCH', defaultValue: 'rkj-main', description: 'git rosdoc2 branch')
+        string(name: 'ROSDOC2_BRANCH', defaultValue: 'dev-main', description: 'git rosdoc2 branch')
         string(name: 'AGENT', defaultValue: 'ubuntu', description: 'Agent label')
         string(name: 'REPO_URL', defaultValue: 'https://github.com/rkent/rosdoc2.git', description: 'Repo source URL')
         string(name: 'SUBPROCESSES', defaultValue: '8', description: 'Subprocess count')
