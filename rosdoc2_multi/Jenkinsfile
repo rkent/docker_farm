@@ -11,6 +11,7 @@ pipeline {
         string(name: 'AGENT', defaultValue: 'ubuntu', description: 'Agent label')
         string(name: 'REPO_URL', defaultValue: 'https://github.com/rkent/rosdoc2.git', description: 'Repo source URL')
         string(name: 'SUBPROCESSES', defaultValue: '8', description: 'Subprocess count')
+        booleanParam(name: 'SOURCE_ROS', defaultValue: true, description: 'Source the ROS environment (/opt/ros/ROS_DISTRO/setup.bash) before running rosdoc2')
     }
 
     agent { label "${params.AGENT ?: 'ubuntu'}" }
@@ -41,7 +42,8 @@ pipeline {
                 sh 'docker rm -f $TAG 2>/dev/null || true'
                 sh 'rm -rf docs_build'
                 sh 'rm -rf $CREFS'
-                sh 'docker run --rm --name $TAG -e REPOS="$REPOS" -v $WORKSPACE:/workspace -v /srv:/srv rosdoc2:$TAG run_rosdoc2 \
+                // Bypass the ros image entrypoint, which always sources ROS; run_rosdoc2 does it if SOURCE_ROS is true
+                sh 'docker run --rm --name $TAG --entrypoint run_rosdoc2 -e REPOS="$REPOS" -e SOURCE_ROS="$SOURCE_ROS" -v $WORKSPACE:/workspace -v /srv:/srv rosdoc2:$TAG \
                      "scan -p $REPOS/$ROS_DISTRO -t $TIMEOUT -m $MAX_PACKAGES -o /srv/$DESTINATION-rosdoc2/$ROS_DISTRO -y $DOCS_EX -u $BASE_URL -s $SUBPROCESSES -c $CREFS"'
             }
         }
