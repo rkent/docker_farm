@@ -52,7 +52,11 @@ pipeline {
         // --delete applies within each package sent. Other packages keep their existing docs.
         stage('Publish') {
             steps {
-                sh 'rsync -a --delete docs_out/$ROS_DISTRO/* "$PUBLISH_HOST:/srv/$DESTINATION-rosdoc2/$ROS_DISTRO/"'
+                sh '''
+                    # The built-in agent has /srv on a local disk, so it does not need ssh.
+                    if [ "$NODE_NAME" = built-in ]; then HOST=; else HOST="$PUBLISH_HOST:"; fi
+                    rsync -a --delete docs_out/$ROS_DISTRO/* "${HOST}/srv/$DESTINATION-rosdoc2/$ROS_DISTRO/"
+                '''
             }
         }
     }
